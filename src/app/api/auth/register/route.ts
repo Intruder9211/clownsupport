@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { readDb, writeDb, getUserByEmail, generateSalt, hashPassword, logAction, User } from '@/lib/db';
+import { getUserByEmail, createUser, generateSalt, hashPassword, logAction } from '@/lib/db';
 
 export async function POST(request: Request) {
   try {
@@ -14,35 +14,37 @@ export async function POST(request: Request) {
     }
 
     // Check if user already exists
-    const existingUser = getUserByEmail(email);
+    const existingUser = await getUserByEmail(email);
     if (existingUser) {
       return NextResponse.json({ error: 'Email already registered' }, { status: 400 });
     }
 
     const salt = generateSalt();
     const passwordHash = hashPassword(password, salt);
-    const userId = 'user-' + Math.random().toString(36).substr(2, 9);
 
-    const newUser: User = {
-      id: userId,
-      name,
+    // Baseline stats as requested by the user:
+    // ₹0 total donations, 0 volunteer hours, 0 campaigns supported, 0 impact score, 0 XP, Level 1
+    const newUser = await createUser({
       email: email.toLowerCase(),
       passwordHash,
       salt,
+      name,
       role: role as any,
-      createdAt: new Date().toISOString()
-    };
+      totalDonations: 0.0,
+      volunteerHours: 0.0,
+      campaignsSupported: 0,
+      impactScore: 0,
+      xp: 0,
+      level: 1,
+      profileAvatar: null
+    });
 
-    const db = readDb();
-    db.users.push(newUser);
-    writeDb(db);
-
-    logAction(email, 'REGISTER', `Successfully registered as ${role}`, userId);
+    await logAction(email, 'REGISTER', `Successfully registered as ${role}`, newUser.id);
 
     return NextResponse.json({
       success: true,
       message: 'User registered successfully',
-      user: { id: userId, name, email, role }
+      user: { id: newUser.id, name: newUser.name, email: newUser.email, role: newUser.role }
     });
   } catch (error: any) {
     console.error('Registration API error:', error);

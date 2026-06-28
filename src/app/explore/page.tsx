@@ -6,23 +6,33 @@ import { useApp, Cause } from '@/context/AppContext';
 import styles from './explore.module.css';
 
 export default function ExploreCauses() {
-  const { causes, donate, userName, setUserName } = useApp();
+  const { user, checkAuth, causes, donate, userName, setUserName } = useApp();
   const [selectedCause, setSelectedCause] = useState<Cause | null>(null);
-  const [donationAmount, setDonationAmount] = useState<number>(25);
+  const [donationAmount, setDonationAmount] = useState<number>(1000); // Default ₹1000
   const [customAmount, setCustomAmount] = useState<string>('');
   const [donorName, setDonorName] = useState<string>(userName);
+  const [paymentMethod, setPaymentMethod] = useState<string>('Razorpay');
   const [donationSuccess, setDonationSuccess] = useState<boolean>(false);
+  const [loading, setLoading] = useState<boolean>(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   // Group causes into urgent (Yemen, Gaza) and other causes
   const urgentCauses = causes.filter((c) => c.id === 'yemen-relief' || c.id === 'gaza-medical');
   const otherCauses = causes.filter((c) => c.id !== 'yemen-relief' && c.id !== 'gaza-medical');
 
   const openDonateModal = (cause: Cause) => {
+    // Mandatory Auth Check
+    if (!user) {
+      checkAuth('/explore');
+      return;
+    }
     setSelectedCause(cause);
     setDonorName(userName);
     setDonationSuccess(false);
-    setDonationAmount(25);
+    setDonationAmount(1000);
     setCustomAmount('');
+    setPaymentMethod('Razorpay');
+    setErrorMsg(null);
   };
 
   const closeDonateModal = () => {
@@ -43,22 +53,29 @@ export default function ExploreCauses() {
     }
   };
 
-  const handleDonateSubmit = (e: React.FormEvent) => {
+  const handleDonateSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedCause || donationAmount <= 0) return;
+    setLoading(true);
+    setErrorMsg(null);
 
     // Set donor name in global state if changed
     if (donorName.trim() && donorName !== userName) {
-      setUserName(donorName.trim());
+      await setUserName(donorName.trim());
     }
 
-    donate(selectedCause.id, donationAmount);
-    setDonationSuccess(true);
+    const res = await donate(selectedCause.id, donationAmount, paymentMethod);
+    setLoading(false);
 
-    // Auto-close modal after success message
-    setTimeout(() => {
-      closeDonateModal();
-    }, 2000);
+    if (res.success) {
+      setDonationSuccess(true);
+      // Auto-close modal after success message
+      setTimeout(() => {
+        closeDonateModal();
+      }, 3000);
+    } else {
+      setErrorMsg(res.error || 'Payment failed. Please try again.');
+    }
   };
 
   const calculateProgress = (raised: number, target: number) => {
@@ -66,13 +83,24 @@ export default function ExploreCauses() {
     return Math.min(100, Math.round(pct));
   };
 
+  // Indian Payment Methods List
+  const paymentOptions = [
+    { id: 'UPI', label: 'UPI (GPay / PhonePe)', icon: '📱' },
+    { id: 'Razorpay', label: 'Razorpay Secure', icon: '💳' },
+    { id: 'PhonePe', label: 'PhonePe Wallet', icon: '🟣' },
+    { id: 'GooglePay', label: 'Google Pay', icon: '⚡' },
+    { id: 'Paytm', label: 'Paytm UPI', icon: '🔹' },
+    { id: 'NetBanking', label: 'Net Banking', icon: '🏦' },
+    { id: 'Card', label: 'Credit/Debit Card', icon: '💳' }
+  ];
+
   return (
     <div className={`${styles.container} fade-in`}>
       <header className={styles.header}>
         <h1>Explore Causes & Donate</h1>
         <p className={styles.subtitle}>
-          Your donations go directly towards crisis alleviation and long-term sustainable projects. 
-          Choose a cause, fund it, and track its progress in real-time.
+          Your donations go directly towards crisis alleviation and long-term sustainable projects in India. 
+          Choose a cause, fund it in Indian Rupees (₹), and track its progress in real-time.
         </p>
       </header>
 
@@ -106,7 +134,7 @@ export default function ExploreCauses() {
                   <div className={styles.progressContainer}>
                     <div className={styles.progressTextRow}>
                       <span className={styles.raisedAmount}>
-                        ${cause.raised.toLocaleString()} <span className={styles.targetLabel}>raised of ${cause.target.toLocaleString()}</span>
+                        ₹{cause.raised.toLocaleString('en-IN')} <span className={styles.targetLabel}>raised of ₹{cause.target.toLocaleString('en-IN')}</span>
                       </span>
                       <span className={styles.progressPercent}>{progress}%</span>
                     </div>
@@ -154,7 +182,7 @@ export default function ExploreCauses() {
                   <div className={styles.progressContainer}>
                     <div className={styles.progressTextRow}>
                       <span className={styles.raisedLabel}>
-                        ${cause.raised.toLocaleString()} / ${cause.target.toLocaleString()}
+                        ₹{cause.raised.toLocaleString('en-IN')} / ₹{cause.target.toLocaleString('en-IN')}
                       </span>
                       <span className={styles.progressPercent}>{progress}%</span>
                     </div>
@@ -188,15 +216,17 @@ export default function ExploreCauses() {
               <div className={styles.successScreen}>
                 <span className={styles.successEmoji}>🎉</span>
                 <h3>Thank You, {donorName}!</h3>
-                <p>Your donation of <strong>${donationAmount}</strong> has been successfully processed.</p>
+                <p>Your donation of <strong>₹{donationAmount.toLocaleString('en-IN')}</strong> via <strong>{paymentMethod}</strong> has been successfully processed.</p>
                 <p className={styles.successNote}>
-                  ✨ <strong>+{donationAmount} impact points</strong> earned! Check your certificate on the rewards page.
+                  ✨ <strong>+{donationAmount.toLocaleString('en-IN')} impact points & XP</strong> earned! Check your certificate on the rewards page.
                 </p>
               </div>
             ) : (
               <form onSubmit={handleDonateSubmit} className={styles.form}>
                 <h3>Support {selectedCause.name}</h3>
                 <p className={styles.modalDesc}>{selectedCause.description}</p>
+
+                {errorMsg && <div className={styles.errorAlert}>{errorMsg}</div>}
 
                 <div className={styles.formGroup}>
                   <label htmlFor="donor-name">Your Name (for Impact Certificate)</label>
@@ -212,47 +242,70 @@ export default function ExploreCauses() {
                 </div>
 
                 <div className={styles.formGroup}>
-                  <label>Select Donation Amount</label>
+                  <label>Select Donation Amount (₹)</label>
                   <div className={styles.quickAmounts}>
-                    {[10, 25, 50, 100, 250].map((amt) => (
+                    {[500, 1000, 2000, 5000, 10000].map((amt) => (
                       <button
                         key={amt}
                         type="button"
                         onClick={() => handleQuickAmount(amt)}
                         className={`${styles.quickBtn} ${donationAmount === amt && !customAmount ? styles.quickBtnActive : ''}`}
                       >
-                        ${amt}
+                        ₹{amt.toLocaleString('en-IN')}
                       </button>
                     ))}
                   </div>
                 </div>
 
                 <div className={styles.formGroup}>
-                  <label htmlFor="custom-amount">Or Enter Custom Amount ($)</label>
+                  <label htmlFor="custom-amount">Or Enter Custom Amount (₹)</label>
                   <input
                     id="custom-amount"
                     type="number"
-                    min="1"
-                    placeholder="e.g. 500"
+                    min="10"
+                    placeholder="e.g. 2500"
                     value={customAmount}
                     onChange={handleCustomAmountChange}
                     className={styles.inputField}
                   />
                 </div>
 
-                <div className={styles.summaryBox}>
-                  <div className={styles.summaryItem}>
-                    <span>Donation Amount:</span>
-                    <strong>${donationAmount}</strong>
-                  </div>
-                  <div className={styles.summaryItem}>
-                    <span>Points to be Earned:</span>
-                    <strong className={styles.pointReward}>✨ {donationAmount} pts</strong>
+                {/* Simulated Payment Gateway Selection */}
+                <div className={styles.formGroup}>
+                  <label>Choose Secure Payment Gateway</label>
+                  <div className={styles.paymentGrid}>
+                    {paymentOptions.map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => setPaymentMethod(opt.id)}
+                        className={`${styles.paymentBtn} ${paymentMethod === opt.id ? styles.paymentBtnActive : ''}`}
+                      >
+                        <span className={styles.payIcon}>{opt.icon}</span>
+                        <span className={styles.payLabel}>{opt.label}</span>
+                      </button>
+                    ))}
                   </div>
                 </div>
 
-                <button type="submit" className="btn-primary">
-                  Confirm Mock Donation &rarr;
+                <div className={styles.summaryBox}>
+                  <div className={styles.summaryItem}>
+                    <span>Donation Amount:</span>
+                    <strong>₹{donationAmount.toLocaleString('en-IN')}</strong>
+                  </div>
+                  <div className={styles.summaryItem}>
+                    <span>Points to be Earned:</span>
+                    <strong className={styles.pointReward}>✨ {donationAmount.toLocaleString('en-IN')} pts</strong>
+                  </div>
+                </div>
+
+                <button 
+                  type="submit" 
+                  className="btn-primary" 
+                  style={{ width: '100%', padding: '0.85rem' }}
+                  disabled={loading}
+                >
+                  {loading ? 'Processing Secure Transaction...' : `Pay ₹${donationAmount.toLocaleString('en-IN')} Now`}
                 </button>
               </form>
             )}

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { readDb, writeDb, getUserByEmail, generateSalt, hashPassword, logAction, User, RefreshToken } from '@/lib/db';
+import { getUserByEmail, createUser, generateSalt, hashPassword, logAction, createRefreshToken, RefreshToken } from '@/lib/db';
 import { signJwt } from '@/lib/jwt';
 import crypto from 'crypto';
 
@@ -14,7 +14,7 @@ export async function POST(request: Request) {
     const email = `${provider}.user@clownsupport.org`;
     const name = provider === 'google' ? 'Google Sandbox User' : 'GitHub Sandbox User';
     
-    let user = getUserByEmail(email);
+    let user = await getUserByEmail(email);
     
     // Auto-register user if not present
     if (!user) {
@@ -22,22 +22,23 @@ export async function POST(request: Request) {
       // Generate a random high-entropy dummy password hash
       const dummyPassword = crypto.randomBytes(32).toString('hex');
       const passwordHash = hashPassword(dummyPassword, salt);
-      const userId = 'user-oauth-' + Math.random().toString(36).substr(2, 9);
 
-      user = {
-        id: userId,
-        name,
-        email,
+      user = await createUser({
+        email: email.toLowerCase(),
         passwordHash,
         salt,
-        role: 'Donor', // default role for social sign-ins
-        createdAt: new Date().toISOString()
-      };
-
-      const db = readDb();
-      db.users.push(user);
-      writeDb(db);
-      logAction(email, 'OAUTH_REGISTER', `Auto-registered via ${provider} OAuth`, userId);
+        name,
+        role: 'Donor',
+        totalDonations: 0.0,
+        volunteerHours: 0.0,
+        campaignsSupported: 0,
+        impactScore: 0,
+        xp: 0,
+        level: 1,
+        profileAvatar: null
+      });
+      
+      await logAction(email, 'OAUTH_REGISTER', `Auto-registered via ${provider} OAuth`, user.id);
     }
 
     // Sign Access Token (valid for 15 minutes / 900 seconds)
@@ -59,11 +60,8 @@ export async function POST(request: Request) {
       expiresAt: expiresAt.toISOString()
     };
 
-    const db = readDb();
-    db.refreshTokens.push(newRefreshToken);
-    writeDb(db);
-
-    logAction(user.email, 'OAUTH_LOGIN_SUCCESS', `Logged in successfully via ${provider}`, user.id);
+    await createRefreshToken(newRefreshToken);
+    await logAction(user.email, 'OAUTH_LOGIN_SUCCESS', `Logged in successfully via ${provider}`, user.id);
 
     return NextResponse.json({
       success: true,
@@ -74,7 +72,14 @@ export async function POST(request: Request) {
         id: user.id,
         name: user.name,
         email: user.email,
-        role: user.role
+        role: user.role,
+        totalDonations: user.totalDonations,
+        volunteerHours: user.volunteerHours,
+        campaignsSupported: user.campaignsSupported,
+        impactScore: user.impactScore,
+        xp: user.xp,
+        level: user.level,
+        profileAvatar: user.profileAvatar
       }
     });
   } catch (error: any) {

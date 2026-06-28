@@ -1,0 +1,456 @@
+{
+  "users": [
+    {
+      "id": "user-admin-1",
+      "email": "admin@clownsupport.org",
+      "passwordHash": "1125fa9f4b4b8079950bb9b943c978bf8eaac69595cf1583b291b25eb8ac14bf",
+      "salt": "b6e29ecc4068eb619614dcb74d3d6306",
+      "name": "System Administrator",
+      "role": "Admin",
+      "createdAt": "2026-06-28T15:32:55.466Z",
+      "updatedAt": "2026-06-28T15:32:55.466Z",
+      "totalDonations": 0,
+      "volunteerHours": 0,
+      "campaignsSupported": 0,
+      "impactScore": 0,
+      "xp": 0,
+      "level": 1,
+      "profileAvatar": null
+    },
+    {
+      "id": "user-donor-1",
+      "email": "sarah@clownsupport.org",
+      "passwordHash": "d23a1fa5f572c43424a1618978e4100703fabff0b5e477fbbc26f37941212165",
+      "salt": "6e0d174d9b08c5118263cc7261f3cdcc",
+      "name": "Sarah Connor",
+      "role": "Donor",
+      "createdAt": "2026-06-28T15:32:55.466Z",
+      "updatedAt": "2026-06-28T15:32:55.466Z",
+      "totalDonations": 103750,
+      "volunteerHours": 8,
+      "campaignsSupported": 3,
+      "impactScore": 104150,
+      "xp": 104150,
+      "level": 105,
+      "profileAvatar": null
+    },
+    {
+      "id": "user-ngo-1",
+      "email": "ngo@clownsupport.org",
+      "passwordHash": "86398fc3567ab5956ef551ac77f8e3b5c7c044b96f38a82499c60e417073483a",
+      "salt": "f51d4a50bc7f8696c1d1754d9390c837",
+      "name": "Save Lives NGO",
+      "role": "NGO",
+      "createdAt": "2026-06-28T15:32:55.466Z",
+      "updatedAt": "2026-06-28T15:32:55.466Z",
+      "totalDonations": 0,
+      "volunteerHours": 0,
+      "campaignsSupported": 0,
+      "impactScore": 0,
+      "xp": 0,
+      "level": 1,
+      "profileAvatar": null
+    },
+    {
+      "id": "user-volunteer-1",
+      "email": "volunteer@clownsupport.org",
+      "passwordHash": "b507b96c34fab00eac970060d83ca83d6c714aad66f28fe2745b8361b3c16d23",
+      "salt": "533f173eca488ddd4dfdc70c3ecbcd4c",
+      "name": "Aarav Sharma",
+      "role": "Volunteer",
+      "createdAt": "2026-06-28T15:32:55.466Z",
+      "updatedAt": "2026-06-28T15:32:55.466Z",
+      "totalDonations": 0,
+      "volunteerHours": 15,
+      "campaignsSupported": 0,
+      "impactScore": 750,
+      "xp": 750,
+      "level": 1,
+      "profileAvatar": null
+    },
+    {
+      "id": "user-vpt6sjy4j",
+      "email": "singhmohit101103@gmail.com",
+      "passwordHash": "855ceaa22940cb450dafe05441a5d5afb8d7068a227c97f5e8447d95cbd88c0d",
+      "salt": "ea33d4f1c43d6fe286f34c61d386216a",
+      "name": "mohit",
+      "role": "Donor",
+      "totalDonations": 1000,
+      "volunteerHours": 0,
+      "campaignsSupported": 1,
+      "impactScore": 1000,
+      "xp": 1000,
+      "level": 2,
+      "profileAvatar": null,
+      "createdAt": "2026-06-28T17:50:21.846Z",
+      "updatedAt": "2026-06-28T17:51:55.485Z"
+    }
+  ],
+  "ngoVerifications": [
+    {
+      "id": "ver-1",
+      "userId": "user-ngo-1",
+      "ngoName": "Save Lives NGO",
+      "registrationId": "NGO-IND-2026-X992",
+      "status": "Approved",
+      "verifiedAt": "2026-06-28T15:32:55.466Z",
+      "createdAt": "2026-06-28T15:32:55.466Z"
+    }
+  ],
+  "campaigns": [
+    {
+      "id": "yemen-relief",
+      "name": "Yemen Food Relief",
+      "category": "Food Crisis",
+      "description": "Providing life-saving nutrition to displaced families in hunger-affected regions.",
+      "raised": 706500,
+      "target": 830000,
+      "image": "/images/yemen-relief-cutout.png",
+      "creatorId": "user-ngo-1",
+      "status": "Active",
+      "createdAt": "2026-06-28T15:32:55.466Z",
+      "updatedAt": "2026-06-28T17:51:55.381Z"
+    },
+    {
+      "id": "gaza-medical",
+      "name": "Medical Aid in Gaza",
+      "category": "Healthcare",
+      "description": "Equipping medical clinics with emergency supplies, medicines, and trauma support.",
+      "raised": 1162000,
+      "target": 1660000,
+      "image": "/images/gaza-medical-cutout.png",
+      "creatorId": "user-ngo-1",
+      "status": "Active",
+      "createdAt": "2026-06-28T15:32:55.466Z",
+      "updatedAt": "2026-06-28T15:32:55.466Z"
+    },
+    {
+      "id": "school-build",
+      "name": "Help Build a School",
+      "category": "Education",
+      "description": "Constructing safe, sustainable classrooms for rural children.",
+      "raised": 249000,
+      "target": 1245000,
+      "image": "/images/school-build-cutout.png",
+      "creatorId": "user-ngo-1",
+      "status": "Active",
+      "createdAt": "2026-06-28T15:32:55.466Z",
+      "updatedAt": "2026-06-28T15:32:55.466Z"
+    },
+    {
+      "id": "clean-water",
+      "name": "Clean Water Initiative",
+      "category": "Environment",
+      "description": "Installing solar-powered water purification units and wells.",
+      "raised": 763600,
+      "target": 996000,
+      "image": "/images/clean-water-cutout.png",
+      "creatorId": "user-ngo-1",
+      "status": "Active",
+      "createdAt": "2026-06-28T15:32:55.466Z",
+      "updatedAt": "2026-06-28T15:32:55.466Z"
+    },
+    {
+      "id": "disaster-response",
+      "name": "Disaster Response",
+      "category": "Emergency",
+      "description": "Providing emergency shelter, blanketing, and food kits immediately after disasters.",
+      "raised": 3735000,
+      "target": 4150000,
+      "image": "/images/disaster-response-cutout.png",
+      "creatorId": "user-ngo-1",
+      "status": "Active",
+      "createdAt": "2026-06-28T15:32:55.466Z",
+      "updatedAt": "2026-06-28T15:32:55.466Z"
+    }
+  ],
+  "donations": [
+    {
+      "id": "don-koqucqggr",
+      "amount": 1000,
+      "transactionId": "TXN-RAZORPAY-A74D7DCBB641",
+      "paymentMethod": "Razorpay",
+      "status": "Success",
+      "receiptUrl": "/api/donations/receipt/TXN-RAZORPAY-A74D7DCBB641",
+      "certificateId": "CERT-YEM-48250",
+      "campaignId": "yemen-relief",
+      "userId": "user-vpt6sjy4j",
+      "createdAt": "2026-06-28T17:51:55.403Z"
+    },
+    {
+      "id": "tx-1",
+      "amount": 12450,
+      "transactionId": "TXN-UPI-992381283",
+      "paymentMethod": "UPI",
+      "status": "Success",
+      "certificateId": "cert-tx-1",
+      "campaignId": "yemen-relief",
+      "userId": "user-donor-1",
+      "createdAt": "2026-05-15T12:00:00Z"
+    },
+    {
+      "id": "tx-2",
+      "amount": 16600,
+      "transactionId": "TXN-RPY-884102931",
+      "paymentMethod": "Razorpay",
+      "status": "Success",
+      "certificateId": "cert-tx-2",
+      "campaignId": "clean-water",
+      "userId": "user-donor-1",
+      "createdAt": "2026-05-28T14:30:00Z"
+    },
+    {
+      "id": "tx-3",
+      "amount": 74700,
+      "transactionId": "TXN-PP-773129841",
+      "paymentMethod": "PhonePe",
+      "status": "Success",
+      "certificateId": "cert-tx-3",
+      "campaignId": "gaza-medical",
+      "userId": "user-donor-1",
+      "createdAt": "2026-06-10T16:45:00Z"
+    }
+  ],
+  "volunteerLogs": [
+    {
+      "id": "vol-1",
+      "userId": "user-donor-1",
+      "activityName": "Food packaging distribution drive",
+      "hours": 5,
+      "date": "2026-05-20",
+      "status": "Approved",
+      "createdAt": "2026-05-20T17:00:00Z"
+    },
+    {
+      "id": "vol-2",
+      "userId": "user-donor-1",
+      "activityName": "Translation of medical documents",
+      "hours": 3,
+      "date": "2026-06-05",
+      "status": "Approved",
+      "createdAt": "2026-06-05T17:00:00Z"
+    },
+    {
+      "id": "vol-3",
+      "userId": "user-volunteer-1",
+      "activityName": "Blood drive organization",
+      "hours": 15,
+      "date": "2026-06-25",
+      "status": "Approved",
+      "createdAt": "2026-06-25T18:00:00Z"
+    }
+  ],
+  "certificates": [
+    {
+      "id": "cert-gen-1e09aeulw",
+      "certificateId": "CERT-YEM-48250",
+      "causeName": "Yemen Food Relief",
+      "amount": 1000,
+      "date": "2026-06-28",
+      "userId": "user-vpt6sjy4j",
+      "userName": "mohit",
+      "qrCodeUrl": "https://clownsupport.org/api/certificates/verify/CERT-YEM-48250",
+      "createdAt": "2026-06-28T17:51:55.442Z"
+    },
+    {
+      "id": "cert-tx-1",
+      "certificateId": "CERT-YMN-88329",
+      "causeName": "Yemen Food Relief",
+      "amount": 12450,
+      "date": "2026-05-15",
+      "userId": "user-donor-1",
+      "userName": "Sarah Connor",
+      "qrCodeUrl": "https://clownsupport.org/api/certificates/verify/CERT-YMN-88329",
+      "createdAt": "2026-05-15T12:00:00Z"
+    },
+    {
+      "id": "cert-tx-2",
+      "certificateId": "CERT-WAT-90412",
+      "causeName": "Clean Water Initiative",
+      "amount": 16600,
+      "date": "2026-05-28",
+      "userId": "user-donor-1",
+      "userName": "Sarah Connor",
+      "qrCodeUrl": "https://clownsupport.org/api/certificates/verify/CERT-WAT-90412",
+      "createdAt": "2026-05-28T14:30:00Z"
+    },
+    {
+      "id": "cert-tx-3",
+      "certificateId": "CERT-GZA-33129",
+      "causeName": "Medical Aid in Gaza",
+      "amount": 74700,
+      "date": "2026-06-10",
+      "userId": "user-donor-1",
+      "userName": "Sarah Connor",
+      "qrCodeUrl": "https://clownsupport.org/api/certificates/verify/CERT-GZA-33129",
+      "createdAt": "2026-06-10T16:45:00Z"
+    }
+  ],
+  "badges": [
+    {
+      "id": "badge-1",
+      "title": "First Donor",
+      "description": "Unlocked by completing your first donation to any cause.",
+      "icon": "💖",
+      "unlockedAt": "2026-05-15T12:00:00Z",
+      "userId": "user-donor-1"
+    },
+    {
+      "id": "badge-2",
+      "title": "Super Volunteer",
+      "description": "Unlocked by logging 10+ hours of community volunteer work.",
+      "icon": "🤝",
+      "unlockedAt": "2026-06-25T18:00:00Z",
+      "userId": "user-volunteer-1"
+    },
+    {
+      "id": "badge-ro47w9qfw",
+      "title": "First Donor",
+      "description": "Unlocked by completing your first donation to any cause.",
+      "icon": "💖",
+      "userId": "user-vpt6sjy4j",
+      "unlockedAt": "2026-06-28T17:51:55.581Z"
+    }
+  ],
+  "achievements": [
+    {
+      "id": "ach-1",
+      "title": "Generous Spirit",
+      "description": "Contributed over ₹10,000 to humanitarian aid.",
+      "icon": "🌱",
+      "unlockedAt": "2026-05-15T12:00:00Z",
+      "userId": "user-donor-1"
+    },
+    {
+      "id": "ach-2",
+      "title": "Impact Pioneer",
+      "description": "Earned 100,000+ total impact points.",
+      "icon": "👑",
+      "unlockedAt": "2026-06-10T16:45:00Z",
+      "userId": "user-donor-1"
+    }
+  ],
+  "notifications": [
+    {
+      "id": "notif-r69pd3c89",
+      "userId": "user-vpt6sjy4j",
+      "message": "Successfully donated ₹1,000 to Yemen Food Relief. Transaction ID: TXN-RAZORPAY-A74D7DCBB641. You unlocked: First Donor 💖!",
+      "isRead": false,
+      "createdAt": "2026-06-28T17:51:56.771Z"
+    },
+    {
+      "id": "not-1",
+      "userId": "user-donor-1",
+      "message": "Welcome to ClownSupport! Earn points and badges by supporting causes.",
+      "isRead": true,
+      "createdAt": "2026-05-15T09:00:00Z"
+    },
+    {
+      "id": "not-2",
+      "userId": "user-donor-1",
+      "message": "Your donation of ₹74,700 was verified successfully! Certificate CERT-GZA-33129 generated.",
+      "isRead": false,
+      "createdAt": "2026-06-10T16:46:00Z"
+    }
+  ],
+  "auditLogs": [
+    {
+      "id": "log-nb1ckiuzf",
+      "userId": "user-vpt6sjy4j",
+      "email": "singhmohit101103@gmail.com",
+      "action": "DONATE",
+      "details": "Donated ₹1000 to Yemen Food Relief via Razorpay. Recalculated level to 2.",
+      "timestamp": "2026-06-28T17:51:56.790Z"
+    },
+    {
+      "id": "log-j4ryzs6yg",
+      "userId": "user-vpt6sjy4j",
+      "email": "singhmohit101103@gmail.com",
+      "action": "LOGIN_SUCCESS",
+      "details": "Logged in successfully",
+      "timestamp": "2026-06-28T17:50:22.428Z"
+    },
+    {
+      "id": "log-lv8k2vsvt",
+      "userId": "user-vpt6sjy4j",
+      "email": "singhmohit101103@gmail.com",
+      "action": "REGISTER",
+      "details": "Successfully registered as Donor",
+      "timestamp": "2026-06-28T17:50:21.913Z"
+    },
+    {
+      "id": "log-q3qthifer",
+      "userId": null,
+      "email": "singhmohit101103@gmail.com",
+      "action": "LOGIN_FAILED",
+      "details": "User not found",
+      "timestamp": "2026-06-28T17:50:09.799Z"
+    },
+    {
+      "id": "log-1",
+      "timestamp": "2026-06-28T15:32:55.466Z",
+      "email": "system",
+      "action": "DB_INIT",
+      "details": "Database initialized with seed users and Indian Rupee campaigns"
+    }
+  ],
+  "contributionHeatmaps": [
+    {
+      "id": "heat-1",
+      "userId": "user-donor-1",
+      "date": "2026-05-15",
+      "count": 1,
+      "createdAt": "2026-05-15T12:00:00Z"
+    },
+    {
+      "id": "heat-2",
+      "userId": "user-donor-1",
+      "date": "2026-05-20",
+      "count": 1,
+      "createdAt": "2026-05-20T17:00:00Z"
+    },
+    {
+      "id": "heat-3",
+      "userId": "user-donor-1",
+      "date": "2026-05-28",
+      "count": 1,
+      "createdAt": "2026-05-28T14:30:00Z"
+    },
+    {
+      "id": "heat-4",
+      "userId": "user-donor-1",
+      "date": "2026-06-05",
+      "count": 1,
+      "createdAt": "2026-06-05T17:00:00Z"
+    },
+    {
+      "id": "heat-5",
+      "userId": "user-donor-1",
+      "date": "2026-06-10",
+      "count": 1,
+      "createdAt": "2026-06-10T16:45:00Z"
+    },
+    {
+      "id": "heat-6",
+      "userId": "user-volunteer-1",
+      "date": "2026-06-25",
+      "count": 1,
+      "createdAt": "2026-06-25T18:00:00Z"
+    },
+    {
+      "id": "heat-zab8xd5vi",
+      "userId": "user-vpt6sjy4j",
+      "date": "2026-06-28",
+      "count": 1,
+      "createdAt": "2026-06-28T17:51:55.510Z"
+    }
+  ],
+  "otps": [],
+  "refreshTokens": [
+    {
+      "token": "999dfb6ab4004e40b54a5a27d4d0110f4348824a581e11b3b8d11fd0c1ba23cec36863701b1d27f7",
+      "userId": "user-vpt6sjy4j",
+      "expiresAt": "2026-07-05T17:50:22.345Z"
+    }
+  ]
+}

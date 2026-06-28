@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { readDb, writeDb, getUserByEmail, hashPassword, logAction, RefreshToken } from '@/lib/db';
+import { getUserByEmail, hashPassword, logAction, createRefreshToken, RefreshToken } from '@/lib/db';
 import { signJwt } from '@/lib/jwt';
 import crypto from 'crypto';
 
@@ -11,15 +11,15 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Email and password are required' }, { status: 400 });
     }
 
-    const user = getUserByEmail(email);
+    const user = await getUserByEmail(email);
     if (!user) {
-      logAction(email, 'LOGIN_FAILED', 'User not found');
+      await logAction(email, 'LOGIN_FAILED', 'User not found');
       return NextResponse.json({ error: 'Invalid email or password' }, { status: 401 });
     }
 
     const inputHash = hashPassword(password, user.salt);
     if (inputHash !== user.passwordHash) {
-      logAction(email, 'LOGIN_FAILED', 'Incorrect password', user.id);
+      await logAction(email, 'LOGIN_FAILED', 'Incorrect password', user.id);
       return NextResponse.json({ error: 'Invalid email or password' }, { status: 401 });
     }
 
@@ -42,11 +42,8 @@ export async function POST(request: Request) {
       expiresAt: expiresAt.toISOString()
     };
 
-    const db = readDb();
-    db.refreshTokens.push(newRefreshToken);
-    writeDb(db);
-
-    logAction(user.email, 'LOGIN_SUCCESS', 'Logged in successfully', user.id);
+    await createRefreshToken(newRefreshToken);
+    await logAction(user.email, 'LOGIN_SUCCESS', 'Logged in successfully', user.id);
 
     return NextResponse.json({
       success: true,
@@ -57,7 +54,14 @@ export async function POST(request: Request) {
         id: user.id,
         name: user.name,
         email: user.email,
-        role: user.role
+        role: user.role,
+        totalDonations: user.totalDonations,
+        volunteerHours: user.volunteerHours,
+        campaignsSupported: user.campaignsSupported,
+        impactScore: user.impactScore,
+        xp: user.xp,
+        level: user.level,
+        profileAvatar: user.profileAvatar
       }
     });
   } catch (error: any) {

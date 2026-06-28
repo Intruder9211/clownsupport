@@ -1,26 +1,74 @@
 'use client';
 
-import React, { useState } from 'react';
-import { useApp, Certificate, Badge } from '@/context/AppContext';
+import React, { useState, useEffect } from 'react';
+import { useApp, Certificate } from '@/context/AppContext';
 import styles from './rewards.module.css';
 
-export default function RewardsAndBadges() {
-  const { points, badges, certificates, userName } = useApp();
-  const [selectedCert, setSelectedCert] = useState<Certificate | null>(null);
+interface LeaderboardItem {
+  id: string;
+  name: string;
+  role: string;
+  impactScore: number;
+  xp: number;
+  level: number;
+  rank?: number;
+  isCurrentUser?: boolean;
+}
 
-  // Hardcoded leaderboard with current user dynamic score injected
-  const baseLeaderboard = [
-    { name: 'Emily Watson', points: 4200, rank: 1, isCurrentUser: false },
-    { name: 'David Kim', points: 3500, rank: 2, isCurrentUser: false },
-    { name: userName, points: points, rank: 3, isCurrentUser: true },
-    { name: 'Michael Chen', points: 950, rank: 4, isCurrentUser: false },
-    { name: 'Aria Vance', points: 600, rank: 5, isCurrentUser: false },
+export default function RewardsAndBadges() {
+  const { user, points, badges, certificates, userName } = useApp();
+  const [selectedCert, setSelectedCert] = useState<Certificate | null>(null);
+  const [leaderboard, setLeaderboard] = useState<LeaderboardItem[]>([]);
+  const [loadingLeaderboard, setLoadingLeaderboard] = useState<boolean>(true);
+
+  // Fetch Leaderboard from API
+  useEffect(() => {
+    const fetchLeaderboardData = async () => {
+      try {
+        const res = await fetch('/api/leaderboard');
+        const data = await res.json();
+        if (res.ok && data.success) {
+          const items: LeaderboardItem[] = data.leaderboard.map((item: any, idx: number) => ({
+            ...item,
+            rank: idx + 1,
+            isCurrentUser: user ? item.id === user.id : false
+          }));
+          setLeaderboard(items);
+        } else {
+          // Fallback mock
+          setLeaderboard([
+            { id: '1', name: 'Emily Watson', role: 'Donor', impactScore: 120000, xp: 120000, level: 120, rank: 1, isCurrentUser: false },
+            { id: '2', name: 'David Kim', role: 'Donor', impactScore: 110000, xp: 110000, level: 110, rank: 2, isCurrentUser: false },
+            { id: 'user', name: userName, role: user?.role || 'Donor', impactScore: points, xp: points, level: user?.level || 1, rank: 3, isCurrentUser: true },
+            { id: '4', name: 'Michael Chen', role: 'Volunteer', impactScore: 950, xp: 950, level: 1, rank: 4, isCurrentUser: false },
+            { id: '5', name: 'Aria Vance', role: 'Donor', impactScore: 600, xp: 600, level: 1, rank: 5, isCurrentUser: false },
+          ]);
+        }
+      } catch (e) {
+        console.error('Failed to load leaderboard', e);
+      } finally {
+        setLoadingLeaderboard(false);
+      }
+    };
+
+    fetchLeaderboardData();
+  }, [user, points, userName]);
+
+  // Standard Badges matching the DB badge creations
+  const allPossibleBadges = [
+    { id: 'first-donor', title: 'First Donor', description: 'Unlocked by completing your first donation to any cause.', icon: '💖' },
+    { id: 'super-volunteer', title: 'Super Volunteer', description: 'Unlocked by logging 10+ hours of community volunteer work.', icon: '🤝' },
+    { id: 'community-champion', title: 'Community Champion', description: 'Unlocked by reaching 1,500+ total impact points.', icon: '👑' },
   ];
 
-  // Sort leaderboard dynamically based on points
-  const sortedLeaderboard = [...baseLeaderboard]
-    .sort((a, b) => b.points - a.points)
-    .map((item, idx) => ({ ...item, rank: idx + 1 }));
+  // Map user unlocks
+  const mappedBadges = allPossibleBadges.map(item => {
+    const isUnlocked = badges.some(b => b.title.toLowerCase() === item.title.toLowerCase());
+    return {
+      ...item,
+      unlocked: isUnlocked
+    };
+  });
 
   const openCertModal = (cert: Certificate) => {
     setSelectedCert(cert);
@@ -37,12 +85,14 @@ export default function RewardsAndBadges() {
     return `#${rank}`;
   };
 
+  const currentUserRank = leaderboard.find((u) => u.isCurrentUser)?.rank || 3;
+
   return (
     <div className={`${styles.container} fade-in`}>
       <header className={styles.header}>
         <h1>Rewards & Hall of Fame</h1>
         <p className={styles.subtitle}>
-          Earn points by donating to projects and volunteering. Build your profile, 
+          Earn points by donating to projects in India and volunteering. Build your profile, 
           unlock medals, and claim official certificates of support.
         </p>
       </header>
@@ -52,21 +102,21 @@ export default function RewardsAndBadges() {
         <div className={`${styles.statBox} glow-card`} data-tilt>
           <span className={styles.statEmoji}>✨</span>
           <div>
-            <h3>{points.toLocaleString()}</h3>
+            <h3>{points.toLocaleString('en-IN')}</h3>
             <p>Your Current Impact Points</p>
           </div>
         </div>
         <div className={`${styles.statBox} glow-card`} data-tilt>
           <span className={styles.statEmoji}>🏆</span>
           <div>
-            <h3>#{sortedLeaderboard.find((u) => u.isCurrentUser)?.rank || 3}</h3>
+            <h3>#{currentUserRank}</h3>
             <p>Your Leaderboard Rank</p>
           </div>
         </div>
         <div className={`${styles.statBox} glow-card`} data-tilt>
           <span className={styles.statEmoji}>🎖️</span>
           <div>
-            <h3>{badges.filter((b) => b.unlocked).length} / {badges.length}</h3>
+            <h3>{mappedBadges.filter((b) => b.unlocked).length} / {allPossibleBadges.length}</h3>
             <p>Badges Unlocked</p>
           </div>
         </div>
@@ -79,7 +129,7 @@ export default function RewardsAndBadges() {
           <p className={styles.sectionDesc}>Perform tasks on ClownSupport to unlock these status badges.</p>
           
           <div className={styles.badgesGrid}>
-            {badges.map((badge: Badge) => (
+            {mappedBadges.map((badge) => (
               <div 
                 key={badge.id} 
                 className={`${styles.badgeCard} ${badge.unlocked ? styles.badgeUnlocked : styles.badgeLocked}`}
@@ -105,25 +155,29 @@ export default function RewardsAndBadges() {
           <p className={styles.sectionDesc}>Top supporting heroes in the ClownSupport community.</p>
 
           <div className={styles.leaderboardCard}>
-            <div className={styles.leaderboardList}>
-              {sortedLeaderboard.map((user) => (
-                <div 
-                  key={user.name} 
-                  className={`${styles.leaderboardItem} ${user.isCurrentUser ? styles.currentUserRow : ''}`}
-                >
-                  <div className={styles.rankCol}>
-                    <span className={styles.rankBadge}>{getRankBadge(user.rank)}</span>
+            {loadingLeaderboard ? (
+              <p style={{ textAlign: 'center', padding: '2rem' }}>Recalculating rank database...</p>
+            ) : (
+              <div className={styles.leaderboardList}>
+                {leaderboard.map((item) => (
+                  <div 
+                    key={item.id + '-' + item.name} 
+                    className={`${styles.leaderboardItem} ${item.isCurrentUser ? styles.currentUserRow : ''}`}
+                  >
+                    <div className={styles.rankCol}>
+                      <span className={styles.rankBadge}>{getRankBadge(item.rank || 0)}</span>
+                    </div>
+                    <div className={styles.nameCol}>
+                      <span className={styles.userName}>{item.name}</span>
+                      {item.isCurrentUser && <span className={styles.meBadge}>You</span>}
+                    </div>
+                    <div className={styles.pointsCol}>
+                      <strong>{item.impactScore.toLocaleString('en-IN')}</strong> <span className={styles.ptsLabel}>pts</span>
+                    </div>
                   </div>
-                  <div className={styles.nameCol}>
-                    <span className={styles.userName}>{user.name}</span>
-                    {user.isCurrentUser && <span className={styles.meBadge}>You</span>}
-                  </div>
-                  <div className={styles.pointsCol}>
-                    <strong>{user.points.toLocaleString()}</strong> <span className={styles.ptsLabel}>pts</span>
-                  </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </div>
         </section>
       </div>
@@ -140,7 +194,7 @@ export default function RewardsAndBadges() {
           </div>
         ) : (
           <div className={styles.certsGrid}>
-            {certificates.map((cert: Certificate) => (
+            {certificates.map((cert) => (
               <div key={cert.id} className={`${styles.certCard} glow-card`} data-tilt>
                 <div className={styles.certCardHeader}>
                   <span className={styles.certStamp}>🏅 Verifiable</span>
@@ -148,7 +202,7 @@ export default function RewardsAndBadges() {
                 </div>
                 <div className={styles.certCardBody}>
                   <p>Donor: <strong>{cert.userName}</strong></p>
-                  <p>Amount: <strong>${cert.amount}</strong></p>
+                  <p>Amount: <strong>₹{cert.amount.toLocaleString('en-IN')}</strong></p>
                   <p>Date: {cert.date}</p>
                 </div>
                 <button 
@@ -189,7 +243,7 @@ export default function RewardsAndBadges() {
                   </p>
                   
                   <div className={styles.certAmountBadge}>
-                    ${selectedCert.amount.toLocaleString()} USD
+                    ₹{selectedCert.amount.toLocaleString('en-IN')} INR
                   </div>
 
                   <p className={styles.certBottomText}>
@@ -203,8 +257,8 @@ export default function RewardsAndBadges() {
                       <p>Director of Aid</p>
                     </div>
                     <div className={styles.sigBlock}>
-                      <span className={styles.signatureLine}>VERIFIED STATE</span>
-                      <p>Verification ID: {selectedCert.id}</p>
+                      <span className={styles.signatureLine}>VERIFIED REGISTRY</span>
+                      <p>Certificate ID: {selectedCert.certificateId || selectedCert.id}</p>
                     </div>
                   </div>
                 </div>

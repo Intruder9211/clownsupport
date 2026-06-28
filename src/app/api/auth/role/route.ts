@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { readDb, writeDb, logAction } from '@/lib/db';
+import { readDb, writeDb, logAction, getUserById, updateUser } from '@/lib/db';
 import { verifyJwt } from '@/lib/jwt';
 
 // Helper to extract bearer token and verify it
@@ -20,8 +20,9 @@ export async function GET(request: Request) {
       return NextResponse.json({ error: 'Unauthorized: Invalid or expired access token' }, { status: 401 });
     }
 
-    if (claims.role !== 'Admin') {
-      logAction(claims.email, 'ACCESS_DENIED', 'Attempted to retrieve system logs without Admin rights', claims.sub);
+    const requester = await getUserById(claims.sub);
+    if (!requester || requester.role !== 'Admin') {
+      await logAction(claims.email, 'ACCESS_DENIED', 'Attempted to retrieve system logs without Admin rights', claims.sub);
       return NextResponse.json({ error: 'Forbidden: NGO Administrator privileges required' }, { status: 403 });
     }
 
@@ -33,7 +34,12 @@ export async function GET(request: Request) {
       name: u.name,
       email: u.email,
       role: u.role,
-      createdAt: u.createdAt
+      createdAt: u.createdAt,
+      totalDonations: u.totalDonations,
+      volunteerHours: u.volunteerHours,
+      impactScore: u.impactScore,
+      xp: u.xp,
+      level: u.level
     }));
 
     return NextResponse.json({
@@ -47,7 +53,7 @@ export async function GET(request: Request) {
   }
 }
 
-// POST handler: Allows users to update their role (demonstrating dynamic role assignment)
+// POST handler: Allows users to update their role (dynamic role assignment)
 export async function POST(request: Request) {
   try {
     const claims = authenticate(request);
@@ -60,18 +66,19 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Invalid role selection' }, { status: 400 });
     }
 
-    const db = readDb();
-    const userIndex = db.users.findIndex(u => u.id === claims.sub);
-
-    if (userIndex === -1) {
+    const user = await getUserById(claims.sub);
+    if (!user) {
       return NextResponse.json({ error: 'User not found in database' }, { status: 404 });
     }
 
-    const oldRole = db.users[userIndex].role;
-    db.users[userIndex].role = newRole as any;
-    writeDb(db);
+    const oldRole = user.role;
+    const updatedUser = await updateUser(claims.sub, { role: newRole as any });
 
-    logAction(
+    if (!updatedUser) {
+      return NextResponse.json({ error: 'Failed to update user' }, { status: 500 });
+    }
+
+    await logAction(
       claims.email,
       'ROLE_UPDATE',
       `Changed role from ${oldRole} to ${newRole}`,
@@ -82,10 +89,10 @@ export async function POST(request: Request) {
       success: true,
       message: `Role successfully updated to ${newRole}. Please request a token refresh to update your token claims.`,
       user: {
-        id: db.users[userIndex].id,
-        name: db.users[userIndex].name,
-        email: db.users[userIndex].email,
-        role: db.users[userIndex].role
+        id: updatedUser.id,
+        name: updatedUser.name,
+        email: updatedUser.email,
+        role: updatedUser.role
       }
     });
   } catch (error: any) {

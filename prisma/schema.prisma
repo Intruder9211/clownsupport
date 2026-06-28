@@ -1,0 +1,161 @@
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Role {
+  Donor
+  Volunteer
+  NGO
+  Admin
+}
+
+model User {
+  id                      String      @id @default(uuid())
+  email                   String      @unique
+  passwordHash            String
+  salt                    String
+  name                    String
+  role                    Role        @default(Donor)
+  createdAt               DateTime    @default(now())
+  updatedAt               DateTime    @updatedAt
+  
+  // Dashboard & Gamification Metrics
+  totalDonations          Float       @default(0.0) // In ₹
+  volunteerHours          Float       @default(0.0)
+  campaignsSupported      Int         @default(0)
+  impactScore             Int         @default(0)
+  xp                      Int         @default(0)
+  level                   Int         @default(1)
+  profileAvatar           String?
+  
+  // Relations
+  donations               Donation[]
+  volunteerLogs           VolunteerLog[]
+  campaigns               Campaign[]  @relation("CampaignCreator")
+  ngoVerification         NGOVerification?
+  certificates            Certificate[]
+  badges                  Badge[]
+  achievements            Achievement[]
+  notifications           Notification[]
+  activityLogs            ActivityLog[]
+  contributionHeatmap     ContributionHeatmap[]
+}
+
+model NGOVerification {
+  id              String      @id @default(uuid())
+  userId          String      @unique
+  user            User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ngoName         String
+  registrationId  String      @unique
+  status          String      @default("Pending") // Pending, Approved, Rejected
+  documentUrl     String?
+  verifiedAt      DateTime?
+  createdAt       DateTime    @default(now())
+}
+
+model Campaign {
+  id              String      @id @default(uuid())
+  name            String
+  category        String
+  description     String
+  target          Float       // In ₹
+  raised          Float       @default(0.0) // In ₹
+  image           String
+  creatorId       String
+  creator         User        @relation("CampaignCreator", fields: [creatorId], references: [id], onDelete: Cascade)
+  status          String      @default("Active") // Pending, Active, Closed
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  donations       Donation[]
+}
+
+model Donation {
+  id              String      @id @default(uuid())
+  amount          Float       // In ₹
+  transactionId   String      @unique
+  paymentMethod   String      // UPI, Razorpay, PhonePe, Paytm, net banking, card
+  status          String      @default("Pending") // Pending, Success, Failed
+  receiptUrl      String?
+  certificateId   String?     @unique
+  campaignId      String
+  campaign        Campaign    @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  userId          String
+  user            User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt       DateTime    @default(now())
+}
+
+model VolunteerLog {
+  id              String      @id @default(uuid())
+  userId          String
+  user            User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  activityName    String
+  hours           Float
+  date            DateTime
+  status          String      @default("Approved") // Pending, Approved, Rejected
+  createdAt       DateTime    @default(now())
+}
+
+model Certificate {
+  id              String      @id @default(uuid())
+  certificateId   String      @unique // UUID or custom generated string
+  causeName       String
+  amount          Float       // In ₹
+  date            DateTime    @default(now())
+  userId          String
+  user            User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userName        String
+  qrCodeUrl       String?
+  createdAt       DateTime    @default(now())
+}
+
+model Badge {
+  id              String      @id @default(uuid())
+  title           String
+  description     String
+  icon            String
+  unlockedAt      DateTime    @default(now())
+  userId          String
+  user            User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Achievement {
+  id              String      @id @default(uuid())
+  title           String
+  description     String
+  icon            String
+  unlockedAt      DateTime    @default(now())
+  userId          String
+  user            User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Notification {
+  id              String      @id @default(uuid())
+  userId          String
+  user            User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  message         String
+  isRead          Boolean     @default(false)
+  createdAt       DateTime    @default(now())
+}
+
+model ActivityLog {
+  id              String      @id @default(uuid())
+  userId          String?
+  user            User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  email           String
+  action          String
+  details         String
+  timestamp       DateTime    @default(now())
+}
+
+model ContributionHeatmap {
+  id              String      @id @default(uuid())
+  userId          String
+  user            User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date            String      // YYYY-MM-DD format
+  count           Int         @default(1)
+  createdAt       DateTime    @default(now())
+}

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { readDb, writeDb, logAction, RefreshToken } from '@/lib/db';
+import { getRefreshToken, deleteRefreshToken, createRefreshToken, getUserById, logAction, RefreshToken } from '@/lib/db';
 import { signJwt } from '@/lib/jwt';
 import crypto from 'crypto';
 
@@ -11,31 +11,27 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Refresh token is required' }, { status: 400 });
     }
 
-    const db = readDb();
-    const tokenIndex = db.refreshTokens.findIndex(rt => rt.token === refreshToken);
+    const matchedToken = await getRefreshToken(refreshToken);
 
-    if (tokenIndex === -1) {
-      logAction('unknown', 'REFRESH_FAILED', 'Invalid refresh token presented');
+    if (!matchedToken) {
+      await logAction('unknown', 'REFRESH_FAILED', 'Invalid refresh token presented');
       return NextResponse.json({ error: 'Invalid refresh token' }, { status: 401 });
     }
 
-    const matchedToken = db.refreshTokens[tokenIndex];
     const now = new Date();
     const expiresAt = new Date(matchedToken.expiresAt);
 
     if (now > expiresAt) {
       // Clean up expired token
-      db.refreshTokens.splice(tokenIndex, 1);
-      writeDb(db);
-      logAction('unknown', 'REFRESH_FAILED', 'Expired refresh token presented', matchedToken.userId);
+      await deleteRefreshToken(refreshToken);
+      await logAction('unknown', 'REFRESH_FAILED', 'Expired refresh token presented', matchedToken.userId);
       return NextResponse.json({ error: 'Refresh token expired' }, { status: 401 });
     }
 
     // Find the user
-    const user = db.users.find(u => u.id === matchedToken.userId);
+    const user = await getUserById(matchedToken.userId);
     if (!user) {
-      db.refreshTokens.splice(tokenIndex, 1);
-      writeDb(db);
+      await deleteRefreshToken(refreshToken);
       return NextResponse.json({ error: 'User associated with token not found' }, { status: 401 });
     }
 
@@ -51,9 +47,8 @@ export async function POST(request: Request) {
     };
 
     // Remove old, add rotated
-    db.refreshTokens.splice(tokenIndex, 1);
-    db.refreshTokens.push(rotatedToken);
-    writeDb(db);
+    await deleteRefreshToken(refreshToken);
+    await createRefreshToken(rotatedToken);
 
     // Sign a brand new Access Token (expires in 15 mins)
     const accessToken = signJwt({
@@ -63,7 +58,7 @@ export async function POST(request: Request) {
       role: user.role
     }, 900);
 
-    logAction(user.email, 'REFRESH_SUCCESS', 'Access token refreshed successfully (rotated refresh token)', user.id);
+    await logAction(user.email, 'REFRESH_SUCCESS', 'Access token refreshed successfully (rotated refresh token)', user.id);
 
     return NextResponse.json({
       success: true,

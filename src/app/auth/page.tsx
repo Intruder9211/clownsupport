@@ -14,7 +14,7 @@ interface JwtPayload {
 }
 
 export default function AuthPortal() {
-  const { setUserName } = useApp();
+  const { user, token, login, register, logout, setUserName } = useApp();
 
   // Authentication State
   const [activeTab, setActiveTab] = useState<'login' | 'register' | 'forgot'>('login');
@@ -58,6 +58,32 @@ export default function AuthPortal() {
   // Token Expiration Timer ref
   const timerRef = useRef<NodeJS.Timeout | null>(null);
 
+  // Sync tab with query parameters
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const tab = params.get('tab') as any;
+    if (tab && ['login', 'register', 'forgot'].includes(tab)) {
+      setActiveTab(tab);
+    }
+  }, []);
+
+  // Sync AppContext session details with sandbox state
+  useEffect(() => {
+    if (token && user) {
+      setAccessToken(token);
+      setRefreshToken(localStorage.getItem('cs_refresh_token'));
+      setCurrentUser(user);
+      decodeTokenParts(token);
+    } else {
+      setAccessToken(null);
+      setRefreshToken(null);
+      setCurrentUser(null);
+      setDecodedHeader(null);
+      setDecodedPayload(null);
+      setTimeLeft(null);
+    }
+  }, [token, user]);
+
   // Parse JWT parts
   const decodeTokenParts = (token: string) => {
     try {
@@ -69,11 +95,6 @@ export default function AuthPortal() {
       
       setDecodedHeader(headerDec);
       setDecodedPayload(payloadDec);
-      
-      // Sync global user name with header
-      if (payloadDec.name) {
-        setUserName(payloadDec.name);
-      }
     } catch (e) {
       console.error('Error decoding JWT parts', e);
     }
@@ -87,11 +108,8 @@ export default function AuthPortal() {
         const remaining = decodedPayload.exp - now;
         if (remaining <= 0) {
           setTimeLeft(0);
-          // Token expired, log out automatically or prompt
-          setAccessToken(null);
-          setDecodedHeader(null);
-          setDecodedPayload(null);
-          setErrorMsg('Access token has expired. Please log in again or refresh your token.');
+          logout();
+          setErrorMsg('Access token has expired. Please log in again.');
           if (timerRef.current) clearInterval(timerRef.current);
         } else {
           setTimeLeft(remaining);
@@ -109,56 +127,33 @@ export default function AuthPortal() {
   }, [decodedPayload]);
 
   const handleLogout = () => {
-    setAccessToken(null);
-    setRefreshToken(null);
-    setCurrentUser(null);
-    setDecodedHeader(null);
-    setDecodedPayload(null);
-    setTimeLeft(null);
+    logout();
     setSuccessMsg('Logged out successfully.');
     setErrorMsg(null);
-    setUserName('Sarah Connor'); // Reset default
     setAdminLogs([]);
     setAdminUsers([]);
     setLogsError(null);
     setSimMessage(null);
   };
 
-  // Form Submit Handlers
+  // Form Submit Handlers using AppContext
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setErrorMsg(null);
     setSuccessMsg(null);
 
-    try {
-      const res = await fetch('/api/auth/register', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: regName,
-          email: regEmail,
-          password: regPassword,
-          role: regRole
-        })
-      });
-      const data = await res.json();
-
-      if (!res.ok) {
-        setErrorMsg(data.error || 'Failed to register.');
-      } else {
-        setSuccessMsg(data.message || 'Registered successfully! Please log in.');
-        setActiveTab('login');
-        setLoginEmail(regEmail);
-        // Clear fields
-        setRegName('');
-        setRegEmail('');
-        setRegPassword('');
-      }
-    } catch (e) {
-      setErrorMsg('Network error. Please check your connection.');
-    } finally {
+    const res = await register(regName, regEmail, regPassword, regRole);
+    if (!res.success) {
+      setErrorMsg(res.error || 'Failed to register.');
       setLoading(false);
+    } else {
+      setSuccessMsg('Registered and logged in successfully!');
+      setLoading(false);
+      // Clear fields
+      setRegName('');
+      setRegEmail('');
+      setRegPassword('');
     }
   };
 
@@ -168,32 +163,14 @@ export default function AuthPortal() {
     setErrorMsg(null);
     setSuccessMsg(null);
 
-    try {
-      const res = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          email: loginEmail,
-          password: loginPassword
-        })
-      });
-      const data = await res.json();
-
-      if (!res.ok) {
-        setErrorMsg(data.error || 'Invalid credentials.');
-      } else {
-        setAccessToken(data.accessToken);
-        setRefreshToken(data.refreshToken);
-        setCurrentUser(data.user);
-        decodeTokenParts(data.accessToken);
-        setSuccessMsg('Signed in successfully!');
-        // Clear inputs
-        setLoginPassword('');
-      }
-    } catch (e) {
-      setErrorMsg('Network error. Please try again.');
-    } finally {
+    const res = await login(loginEmail, loginPassword);
+    if (!res.success) {
+      setErrorMsg(res.error || 'Invalid credentials.');
       setLoading(false);
+    } else {
+      setSuccessMsg('Signed in successfully!');
+      setLoading(false);
+      setLoginPassword('');
     }
   };
 
@@ -249,16 +226,9 @@ export default function AuthPortal() {
       if (!res.ok) {
         setErrorMsg(data.error || 'Failed to verify OTP.');
       } else {
-        setAccessToken(data.accessToken);
-        setRefreshToken(data.refreshToken);
-        setCurrentUser(data.user);
-        decodeTokenParts(data.accessToken);
-        setSuccessMsg('OTP verified! Session authenticated.');
-        setOtpSent(false);
-        setGeneratedOtpHint(null);
-        setForgotEmail('');
-        setOtpCode('');
-        setActiveTab('login');
+        localStorage.setItem('cs_access_token', data.accessToken);
+        localStorage.setItem('cs_refresh_token', data.refreshToken);
+        window.location.reload();
       }
     } catch (e) {
       setErrorMsg('Verification error.');
@@ -283,11 +253,9 @@ export default function AuthPortal() {
       if (!res.ok) {
         setErrorMsg(data.error || 'OAuth verification failed.');
       } else {
-        setAccessToken(data.accessToken);
-        setRefreshToken(data.refreshToken);
-        setCurrentUser(data.user);
-        decodeTokenParts(data.accessToken);
-        setSuccessMsg(`Successfully authenticated via simulated ${provider} OAuth!`);
+        localStorage.setItem('cs_access_token', data.accessToken);
+        localStorage.setItem('cs_refresh_token', data.refreshToken);
+        window.location.reload();
       }
     } catch (e) {
       setErrorMsg('OAuth simulation error.');
@@ -311,12 +279,11 @@ export default function AuthPortal() {
 
       if (!res.ok) {
         setErrorMsg(data.error || 'Failed to refresh token.');
-        handleLogout(); // clear invalid session
+        handleLogout();
       } else {
-        setAccessToken(data.accessToken);
-        setRefreshToken(data.refreshToken);
-        decodeTokenParts(data.accessToken);
-        setSuccessMsg('Token successfully refreshed and rotated!');
+        localStorage.setItem('cs_access_token', data.accessToken);
+        localStorage.setItem('cs_refresh_token', data.refreshToken);
+        window.location.reload();
       }
     } catch (e) {
       setErrorMsg('Failed to connect for token refresh.');
@@ -342,9 +309,9 @@ export default function AuthPortal() {
         setSimMessage(data.error || 'Failed to update role.');
         setSimMessageType('error');
       } else {
-        setCurrentUser(data.user);
         setSimMessage(`Server updated role to ${newRole}. Note: Your current JWT payload still holds your old role. Click "Simulate Token Refresh" to issue a new token reflecting your updated role!`);
         setSimMessageType('success');
+        window.location.reload();
       }
     } catch (e) {
       setSimMessage('Failed to update role on server.');
@@ -352,7 +319,6 @@ export default function AuthPortal() {
     }
   };
 
-  // RBAC Privileged Verification
   const fetchAuditLogs = async () => {
     if (!accessToken) return;
     setLogsError(null);
@@ -379,7 +345,6 @@ export default function AuthPortal() {
     }
   };
 
-  // Mock Simulations for Roles
   const runDonorSim = () => {
     if (currentUser?.role !== 'Donor' && decodedPayload?.role !== 'Donor') {
       setSimMessage('Access Denied: Action requires active Donor claims in your JWT.');
@@ -395,7 +360,7 @@ export default function AuthPortal() {
       setSimMessage('Access Denied: Action requires active Volunteer claims in your JWT.');
       setSimMessageType('error');
     } else {
-      setSimMessage('Simulation Success: Logged 4.0 volunteer hours inside the field community system.');
+      setSimMessage('Simulation Success: Logged volunteer hours inside the field community system.');
       setSimMessageType('success');
     }
   };
@@ -409,6 +374,8 @@ export default function AuthPortal() {
       setSimMessageType('success');
     }
   };
+
+  
 
   return (
     <div className={styles.container}>

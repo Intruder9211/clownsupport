@@ -175,7 +175,7 @@ export default function Home() {
             <div className={`${styles.floatingBadge} ${styles.badgeTop}`}>
               <span className={styles.badgeIcon}>💖</span>
               <div>
-                <h4>$1.8M+</h4>
+                <h4>₹15 Cr+</h4>
                 <p>Direct Aid Funded</p>
               </div>
             </div>
@@ -231,7 +231,7 @@ export default function Home() {
           </div>
           <div className={`${styles.statCard} glow-card`} data-tilt>
             <span className={styles.statEmoji}>💰</span>
-            <h3>$1.85 Million</h3>
+            <h3>₹15.4 Crores</h3>
             <p>Direct Aid Distributed</p>
           </div>
           <div className={`${styles.statCard} glow-card`} data-tilt>
@@ -290,7 +290,7 @@ export default function Home() {
                     
                     <div className={styles.progressContainer}>
                       <div className={styles.progressTextRow}>
-                        <span><strong>${cause.raised.toLocaleString()}</strong> of ${cause.target.toLocaleString()}</span>
+                        <span><strong>₹{cause.raised.toLocaleString('en-IN')}</strong> of ₹{cause.target.toLocaleString('en-IN')}</span>
                         <span className={styles.percentText}>{progress}%</span>
                       </div>
                       <div className={styles.progressBarBg}>

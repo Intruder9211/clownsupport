@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { readDb, writeDb, getUserByEmail, generateOtp, logAction, OtpEntry, RefreshToken } from '@/lib/db';
+import { getUserByEmail, generateOtp, logAction, getOtp, setOtp, deleteOtp, readDb, writeDb, createRefreshToken, RefreshToken } from '@/lib/db';
 import { signJwt } from '@/lib/jwt';
 import crypto from 'crypto';
 
@@ -12,7 +12,7 @@ export async function POST(request: Request) {
     }
 
     if (action === 'send') {
-      const user = getUserByEmail(email);
+      const user = await getUserByEmail(email);
       if (!user) {
         return NextResponse.json({ error: 'No user registered with this email address' }, { status: 404 });
       }
@@ -21,20 +21,8 @@ export async function POST(request: Request) {
       const expiresAt = new Date();
       expiresAt.setMinutes(expiresAt.getMinutes() + 5); // 5 minutes expiration
 
-      const db = readDb();
-      // Remove any existing OTP for this email
-      db.otps = db.otps.filter(o => o.email.toLowerCase() !== email.toLowerCase());
-      
-      const newOtp: OtpEntry = {
-        email: email.toLowerCase(),
-        code: generatedCode,
-        expiresAt: expiresAt.toISOString()
-      };
-      
-      db.otps.push(newOtp);
-      writeDb(db);
-
-      logAction(email, 'OTP_SENT', `Generated login/reset OTP: ${generatedCode}`);
+      await setOtp(email.toLowerCase(), generatedCode, expiresAt.toISOString());
+      await logAction(email, 'OTP_SENT', `Generated login/reset OTP: ${generatedCode}`);
 
       // We return the code in the response so the user can see/pre-fill it in the mock workspace
       return NextResponse.json({
@@ -49,34 +37,27 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: 'Verification code is required' }, { status: 400 });
       }
 
-      const db = readDb();
-      const otpIndex = db.otps.findIndex(
-        o => o.email.toLowerCase() === email.toLowerCase() && o.code === code
-      );
-
-      if (otpIndex === -1) {
-        logAction(email, 'OTP_VERIFY_FAILED', 'Invalid OTP code entered');
+      const otpEntry = await getOtp(email);
+      if (!otpEntry || otpEntry.code !== code) {
+        await logAction(email, 'OTP_VERIFY_FAILED', 'Invalid OTP code entered');
         return NextResponse.json({ error: 'Invalid verification code' }, { status: 400 });
       }
 
-      const otpEntry = db.otps[otpIndex];
       const now = new Date();
       const expiresAt = new Date(otpEntry.expiresAt);
 
       if (now > expiresAt) {
-        db.otps.splice(otpIndex, 1);
-        writeDb(db);
-        logAction(email, 'OTP_VERIFY_FAILED', 'Expired OTP code entered');
+        await deleteOtp(email);
+        await logAction(email, 'OTP_VERIFY_FAILED', 'Expired OTP code entered');
         return NextResponse.json({ error: 'Verification code has expired' }, { status: 400 });
       }
 
       // Validated successfully! Clean up OTP
-      db.otps.splice(otpIndex, 1);
+      await deleteOtp(email);
 
       // Log the user in
-      const user = db.users.find(u => u.email.toLowerCase() === email.toLowerCase());
+      const user = await getUserByEmail(email);
       if (!user) {
-        writeDb(db);
         return NextResponse.json({ error: 'User account not found' }, { status: 404 });
       }
 
@@ -98,10 +79,8 @@ export async function POST(request: Request) {
         expiresAt: rtExpires.toISOString()
       };
 
-      db.refreshTokens.push(newRefreshToken);
-      writeDb(db);
-
-      logAction(user.email, 'OTP_VERIFY_SUCCESS', 'OTP verified, session created', user.id);
+      await createRefreshToken(newRefreshToken);
+      await logAction(user.email, 'OTP_VERIFY_SUCCESS', 'OTP verified, session created', user.id);
 
       return NextResponse.json({
         success: true,
@@ -112,7 +91,14 @@ export async function POST(request: Request) {
           id: user.id,
           name: user.name,
           email: user.email,
-          role: user.role
+          role: user.role,
+          totalDonations: user.totalDonations,
+          volunteerHours: user.volunteerHours,
+          campaignsSupported: user.campaignsSupported,
+          impactScore: user.impactScore,
+          xp: user.xp,
+          level: user.level,
+          profileAvatar: user.profileAvatar
         }
       });
     }

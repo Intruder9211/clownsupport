@@ -7,7 +7,7 @@ import { AppProvider, useApp } from '@/context/AppContext';
 
 function NavigationHeader() {
   const pathname = usePathname();
-  const { points, resetState } = useApp();
+  const { user, points, logout, resetState } = useApp();
   const [isOpen, setIsOpen] = React.useState(false);
 
   const isActive = (path: string) => pathname === path;
@@ -24,7 +24,7 @@ function NavigationHeader() {
           <span className="logo-text">CLOWNSUPPORT</span>
         </Link>
 
-        {/* Desktop Nav Links */}
+        {/* Desktop Nav Links (Clean, minimalist list) */}
         <nav className="nav-links desktop-only">
           <Link href="/" className={`nav-link ${isActive('/') ? 'active' : ''}`}>
             Home
@@ -35,30 +35,49 @@ function NavigationHeader() {
           <Link href="/rewards" className={`nav-link ${isActive('/rewards') ? 'active' : ''}`}>
             Rewards & Badges
           </Link>
-          <Link href="/dashboard" className={`nav-link ${isActive('/dashboard') ? 'active' : ''}`}>
-            Dashboard
-          </Link>
-          <Link href="/auth" className={`nav-link ${isActive('/auth') ? 'active' : ''}`}>
-            Auth Service
-          </Link>
         </nav>
 
+        {/* Desktop Header Actions */}
         <div className="header-actions desktop-only">
-          <div className="points-badge" title="Your Impact Points">
-            <span className="badge-star">✨</span>
-            <span className="badge-value">{points.toLocaleString()} pts</span>
-          </div>
+          {user ? (
+            <>
+              <div className="points-badge" title="Your Impact Points">
+                <span className="badge-star">✨</span>
+                <span className="badge-value">{points.toLocaleString()} pts</span>
+              </div>
+              <Link href="/dashboard" className="btn-dashboard-cta">
+                Go to Dashboard
+              </Link>
+              <div className="avatar-header" title={`Logged in as ${user.name}`}>
+                {user.name.split(' ').map((n) => n[0]).join('').toUpperCase()}
+              </div>
+              <button onClick={logout} className="btn-logout-header" title="Sign Out">
+                🚪
+              </button>
+            </>
+          ) : (
+            <>
+              <Link href="/auth?tab=login" className="btn-signin-header">
+                Sign In
+              </Link>
+              <Link href="/auth?tab=register" className="btn-signup-header">
+                Create Account
+              </Link>
+            </>
+          )}
           <button onClick={resetState} className="btn-reset" title="Reset Sandbox Data">
             🔄 Reset
           </button>
         </div>
 
-        {/* Mobile Header elements */}
+        {/* Mobile Header Elements */}
         <div className="mobile-actions">
-          <div className="points-badge" title="Your Impact Points">
-            <span className="badge-star">✨</span>
-            <span className="badge-value">{points.toLocaleString()} pts</span>
-          </div>
+          {user && (
+            <div className="points-badge" title="Your Impact Points">
+              <span className="badge-star">✨</span>
+              <span className="badge-value">{(user.impactScore).toLocaleString()}</span>
+            </div>
+          )}
           <button 
             className={`hamburger-btn ${isOpen ? 'open' : ''}`} 
             onClick={() => setIsOpen(!isOpen)}
@@ -83,16 +102,42 @@ function NavigationHeader() {
           <Link href="/rewards" className={`mobile-nav-link ${isActive('/rewards') ? 'active' : ''}`} onClick={handleLinkClick}>
             Rewards & Badges
           </Link>
-          <Link href="/dashboard" className={`mobile-nav-link ${isActive('/dashboard') ? 'active' : ''}`} onClick={handleLinkClick}>
-            Dashboard
-          </Link>
-          <Link href="/auth" className={`mobile-nav-link ${isActive('/auth') ? 'active' : ''}`} onClick={handleLinkClick}>
-            Auth Service
-          </Link>
-          <div className="drawer-actions">
-            <button onClick={() => { resetState(); handleLinkClick(); }} className="btn-reset drawer-reset">
-              🔄 Reset Sandbox Data
-            </button>
+          
+          <div className="drawer-actions-container">
+            {user ? (
+              <div className="mobile-user-box">
+                <div className="mobile-user-info">
+                  <div className="avatar-header">
+                    {user.name.split(' ').map((n) => n[0]).join('').toUpperCase()}
+                  </div>
+                  <div>
+                    <h4>{user.name}</h4>
+                    <p>{user.email}</p>
+                  </div>
+                </div>
+                <Link href="/dashboard" className="btn-dashboard-cta mobile-cta" onClick={handleLinkClick}>
+                  Go to Dashboard
+                </Link>
+                <button onClick={() => { logout(); handleLinkClick(); }} className="btn-reset drawer-reset logout-btn-mob">
+                  Logout
+                </button>
+              </div>
+            ) : (
+              <div className="mobile-auth-buttons">
+                <Link href="/auth?tab=login" className="btn-signin-header mob-btn" onClick={handleLinkClick}>
+                  Sign In
+                </Link>
+                <Link href="/auth?tab=register" className="btn-signup-header mob-btn" onClick={handleLinkClick}>
+                  Create Account
+                </Link>
+              </div>
+            )}
+            
+            <div className="drawer-actions">
+              <button onClick={() => { resetState(); handleLinkClick(); }} className="btn-reset drawer-reset">
+                🔄 Reset Sandbox Data
+              </button>
+            </div>
           </div>
         </nav>
       </div>
@@ -144,9 +189,9 @@ function NavigationHeader() {
         }
         .nav-links {
           display: flex;
-          gap: 3.75rem;
+          gap: 2.5rem;
           background: rgba(244, 252, 248, 0.85);
-          padding: 0.3rem 1rem 0.3rem 1rem;
+          padding: 0.3rem 1.2rem;
           border-radius: var(--border-radius-full);
           border: 1px solid rgba(16, 185, 129, 0.08);
           box-shadow: inset 0 2px 4px rgba(6, 78, 59, 0.01);
@@ -155,7 +200,7 @@ function NavigationHeader() {
           font-family: var(--font-heading);
           font-weight: 600;
           font-size: 0.95rem;
-          padding: 0.55rem 1.35rem;
+          padding: 0.55rem 1.15rem;
           border-radius: var(--border-radius-full);
           color: var(--text-secondary);
           transition: all var(--transition-normal);
@@ -163,11 +208,7 @@ function NavigationHeader() {
         .nav-link:hover {
           color: var(--color-primary-medium);
           background: rgba(16, 185, 129, 0.04);
-          transform: translateY(-2px);
-          box-shadow: 0 4px 14px rgba(15, 118, 110, 0.22);
-          border-radius: var(--border-radius-full);
-          border: 1px solid rgba(16, 185, 129, 0.08);
-          
+          transform: translateY(-1px);
         }
         .nav-link.active {
           background-color: var(--color-primary-medium);
@@ -177,7 +218,7 @@ function NavigationHeader() {
         .header-actions {
           display: flex;
           align-items: center;
-          gap: 1.25rem;
+          gap: 1rem;
         }
         .points-badge {
           display: flex;
@@ -186,7 +227,7 @@ function NavigationHeader() {
           background: linear-gradient(135deg, var(--color-accent-light) 0%, #fef08a 100%);
           border: 1px solid #fde047;
           color: #854d0e;
-          padding: 0.55rem 1.15rem;
+          padding: 0.55rem 1rem;
           border-radius: var(--border-radius-full);
           font-weight: 750;
           font-family: var(--font-heading);
@@ -201,6 +242,93 @@ function NavigationHeader() {
           font-size: 1.1rem;
           animation: spinStar 4s infinite linear;
         }
+        
+        /* Premium Gradient "Go to Dashboard" CTA Button */
+        .btn-dashboard-cta {
+          font-family: var(--font-heading);
+          font-weight: 700;
+          font-size: 0.95rem;
+          background: linear-gradient(135deg, var(--color-primary-light) 0%, var(--color-primary-medium) 50%, var(--color-primary) 100%);
+          color: #ffffff;
+          padding: 0.65rem 1.5rem;
+          border-radius: var(--border-radius-full);
+          border: none;
+          cursor: pointer;
+          transition: all var(--transition-normal);
+          box-shadow: 0 4px 15px rgba(16, 185, 129, 0.25), 0 0 10px rgba(16, 185, 129, 0.15);
+          position: relative;
+          overflow: hidden;
+          text-align: center;
+        }
+        .btn-dashboard-cta:hover {
+          transform: translateY(-2.5px);
+          box-shadow: 0 8px 24px rgba(16, 185, 129, 0.4), 0 0 20px rgba(16, 185, 129, 0.3);
+        }
+        .btn-dashboard-cta:active {
+          transform: translateY(-1px);
+        }
+
+        /* Profile Avatar Header */
+        .avatar-header {
+          width: 38px;
+          height: 38px;
+          border-radius: 50%;
+          background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+          color: white;
+          font-weight: 700;
+          font-family: var(--font-heading);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          box-shadow: var(--shadow-sm);
+          border: 2px solid white;
+          font-size: 0.9rem;
+        }
+
+        /* Standard buttons */
+        .btn-signin-header {
+          font-family: var(--font-heading);
+          font-weight: 600;
+          font-size: 0.9rem;
+          color: var(--text-secondary);
+          padding: 0.6rem 1.2rem;
+          border-radius: var(--border-radius-full);
+          transition: all var(--transition-fast);
+        }
+        .btn-signin-header:hover {
+          color: var(--color-primary);
+          background: rgba(16, 185, 129, 0.05);
+        }
+
+        .btn-signup-header {
+          font-family: var(--font-heading);
+          font-weight: 700;
+          font-size: 0.9rem;
+          color: #ffffff;
+          background: var(--color-primary);
+          padding: 0.6rem 1.3rem;
+          border-radius: var(--border-radius-full);
+          transition: all var(--transition-fast);
+          box-shadow: var(--shadow-sm);
+        }
+        .btn-signup-header:hover {
+          background: var(--color-primary-medium);
+          transform: translateY(-1px);
+          box-shadow: var(--shadow-md);
+        }
+
+        .btn-logout-header {
+          background: none;
+          border: none;
+          font-size: 1.25rem;
+          cursor: pointer;
+          padding: 0.2rem;
+          transition: transform 0.2s ease;
+        }
+        .btn-logout-header:hover {
+          transform: scale(1.15);
+        }
+
         .btn-reset {
           background: rgba(255, 255, 255, 0.6);
           border: 1px solid rgba(100, 116, 139, 0.25);
@@ -269,7 +397,7 @@ function NavigationHeader() {
           top: 100%;
           left: 0;
           width: 100%;
-          background: rgba(255, 255, 255, 0.95) !important;
+          background: rgba(255, 255, 255, 0.96) !important;
           backdrop-filter: blur(25px);
           -webkit-backdrop-filter: blur(25px);
           border-bottom: 1px solid rgba(16, 185, 129, 0.10);
@@ -307,16 +435,76 @@ function NavigationHeader() {
           border-left-color: var(--color-primary-light);
           padding-left: 1.75rem;
         }
-        .drawer-actions {
+        
+        .drawer-actions-container {
           margin-top: 1.5rem;
           padding-top: 1.5rem;
           border-top: 1px solid rgba(100, 116, 139, 0.1);
+          display: flex;
+          flex-direction: column;
+          gap: 1.5rem;
+        }
+        
+        .mobile-user-box {
+          display: flex;
+          flex-direction: column;
+          gap: 1rem;
+          background: rgba(16, 185, 129, 0.04);
+          padding: 1.25rem;
+          border-radius: var(--border-radius-md);
+          border: 1px solid rgba(16, 185, 129, 0.08);
+        }
+        .mobile-user-info {
+          display: flex;
+          align-items: center;
+          gap: 0.75rem;
+        }
+        .mobile-user-info h4 {
+          font-family: var(--font-heading);
+          color: var(--color-primary);
+          font-size: 1.05rem;
+          font-weight: 700;
+        }
+        .mobile-user-info p {
+          font-size: 0.8rem;
+          color: var(--text-muted);
+        }
+        .mobile-cta {
+          width: 100%;
+          padding: 0.8rem;
+          font-size: 1rem;
+        }
+        
+        .mobile-auth-buttons {
+          display: flex;
+          flex-direction: column;
+          gap: 0.75rem;
+        }
+        .mob-btn {
+          width: 100%;
+          text-align: center;
+          padding: 0.8rem;
+          font-size: 1rem;
+        }
+
+        .drawer-actions {
+          margin-top: 0.5rem;
         }
         .drawer-reset {
           width: 100%;
           justify-content: center;
           padding: 0.8rem;
           font-size: 1rem;
+        }
+        .logout-btn-mob {
+          background: rgba(239, 68, 68, 0.08);
+          color: #ef4444;
+          border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+        .logout-btn-mob:hover {
+          background: #ef4444;
+          color: white;
+          border-color: #ef4444;
         }
 
         @keyframes pulse {
@@ -328,7 +516,8 @@ function NavigationHeader() {
           to { transform: rotate(360deg); }
         }
 
-        @media (max-width: 900px) {
+        /* TABLET MENU BREAKPOINT (768px as requested by user) */
+        @media (max-width: 768px) {
           .header {
             padding: 1rem 1.5rem;
             margin-bottom: 1.5rem;
