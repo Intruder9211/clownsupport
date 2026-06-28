@@ -1,0 +1,549 @@
+/* Authentication Portal Styling Sheet */
+
+.container {
+  max-width: 1300px;
+  margin: 0 auto;
+  padding: 3rem 1.5rem;
+  font-family: var(--font-body);
+}
+
+.headerArea {
+  text-align: center;
+  margin-bottom: 3rem;
+}
+
+.headerArea h1 {
+  font-size: 3rem;
+  font-weight: 800;
+  margin-bottom: 0.5rem;
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-medium) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.headerArea p {
+  color: var(--text-secondary);
+  font-size: 1.1rem;
+}
+
+/* Two Column Layout: Auth Portal + JWT Inspector */
+.portalGrid {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 2.5rem;
+  align-items: start;
+}
+
+@media (max-width: 1024px) {
+  .portalGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Glassmorphic Cards */
+.card {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(16, 185, 129, 0.12);
+  border-radius: var(--border-radius-md);
+  padding: 2.5rem;
+  box-shadow: var(--shadow-premium);
+  transition: all var(--transition-normal);
+}
+
+.card:hover {
+  border-color: rgba(16, 185, 129, 0.25);
+  box-shadow: 0 40px 80px -20px rgba(6, 78, 59, 0.1);
+}
+
+/* Tabs switcher */
+.tabHeader {
+  display: flex;
+  border-bottom: 1px solid rgba(16, 185, 129, 0.1);
+  margin-bottom: 2rem;
+  gap: 1rem;
+}
+
+.tabBtn {
+  flex: 1;
+  background: none;
+  border: none;
+  padding: 0.8rem;
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 1.05rem;
+  color: var(--text-muted);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all var(--transition-fast);
+}
+
+.tabBtnActive {
+  color: var(--color-primary-medium);
+  border-bottom: 2px solid var(--color-primary-light);
+}
+
+.tabBtn:hover {
+  color: var(--color-primary-light);
+}
+
+/* Form Styles */
+.formGroup {
+  margin-bottom: 1.5rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.formGroup label {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 0.9rem;
+  margin-bottom: 0.5rem;
+  color: var(--color-primary);
+}
+
+.inputField {
+  padding: 0.9rem 1.2rem;
+  border-radius: var(--border-radius-sm);
+  border: 1px solid rgba(16, 185, 129, 0.15);
+  background: rgba(255, 255, 255, 0.9);
+  font-size: 1rem;
+  color: var(--text-primary);
+  outline: none;
+  transition: var(--transition-fast);
+}
+
+.inputField:focus {
+  border-color: var(--color-primary-light);
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12);
+}
+
+.selectField {
+  padding: 0.9rem 1.2rem;
+  border-radius: var(--border-radius-sm);
+  border: 1px solid rgba(16, 185, 129, 0.15);
+  background: rgba(255, 255, 255, 0.9);
+  font-size: 1rem;
+  color: var(--text-primary);
+  outline: none;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.selectField:focus {
+  border-color: var(--color-primary-light);
+}
+
+.forgotLink {
+  align-self: flex-end;
+  font-size: 0.85rem;
+  color: var(--color-primary-medium);
+  font-weight: 500;
+  margin-top: -0.5rem;
+  margin-bottom: 1.5rem;
+  cursor: pointer;
+}
+
+.forgotLink:hover {
+  color: var(--color-primary-light);
+  text-decoration: underline;
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  margin: 2rem 0;
+}
+
+.divider::before, .divider::after {
+  content: '';
+  flex: 1;
+  border-bottom: 1px solid rgba(16, 185, 129, 0.1);
+}
+
+.divider:not(:empty)::before {
+  margin-right: .75em;
+}
+
+.divider:not(:empty)::after {
+  margin-left: .75em;
+}
+
+/* OAuth buttons */
+.oauthButtons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.oauthBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0.8rem;
+  border: 1px solid rgba(16, 185, 129, 0.15);
+  background: #ffffff;
+  color: var(--text-primary);
+  border-radius: var(--border-radius-sm);
+  font-family: var(--font-heading);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.oauthBtn:hover {
+  background: var(--bg-secondary);
+  border-color: var(--color-primary-light);
+  transform: translateY(-2px);
+}
+
+/* Feedback / Messaging */
+.alert {
+  padding: 1rem 1.2rem;
+  border-radius: var(--border-radius-sm);
+  margin-bottom: 1.5rem;
+  font-size: 0.92rem;
+  line-height: 1.4;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.alertError {
+  background: #fef2f2;
+  border: 1px solid #fee2e2;
+  color: #b91c1c;
+}
+
+.alertSuccess {
+  background: #f0fdf4;
+  border: 1px solid #dcfce7;
+  color: #15803d;
+}
+
+.alertInfo {
+  background: #eff6ff;
+  border: 1px solid #dbeafe;
+  color: #1d4ed8;
+}
+
+.alertCodeBlock {
+  background: rgba(30, 41, 59, 0.05);
+  font-family: monospace;
+  padding: 0.4rem 0.6rem;
+  border-radius: 4px;
+  font-size: 1.1rem;
+  letter-spacing: 2px;
+  font-weight: bold;
+  align-self: center;
+  margin-top: 0.5rem;
+  border: 1px dashed rgba(6, 78, 59, 0.2);
+}
+
+/* JWT Inspector Panel Styles */
+.inspectorTitle {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--color-primary);
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.jwtCard {
+  background: #0f172a; /* Slate 900 for developer feel */
+  color: #cbd5e1;
+  border-radius: var(--border-radius-md);
+  padding: 2rem;
+  box-shadow: var(--shadow-lg);
+  border: 1px solid #334155;
+  font-family: monospace;
+  overflow: hidden;
+}
+
+.jwtSectionTitle {
+  color: #38bdf8; /* Light blue accent */
+  font-size: 0.8rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 0.6rem;
+  margin-top: 1.2rem;
+}
+
+.jwtTokenBlock {
+  background: #1e293b;
+  padding: 1rem;
+  border-radius: 8px;
+  color: #f43f5e; /* Rose 500 for encoded token */
+  font-size: 0.85rem;
+  word-break: break-all;
+  max-height: 120px;
+  overflow-y: auto;
+  border: 1px solid #475569;
+}
+
+.jwtJsonBlock {
+  background: #1e293b;
+  padding: 1rem;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  color: #e2e8f0;
+  max-height: 250px;
+  overflow-y: auto;
+  border: 1px solid #475569;
+}
+
+.keyName {
+  color: #a78bfa;
+}
+
+.valStr {
+  color: #34d399;
+}
+
+.valNum {
+  color: #fb7185;
+}
+
+.badgeRole {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  border-radius: 9999px;
+  font-size: 0.72rem;
+  font-weight: bold;
+  background: rgba(16, 185, 129, 0.2);
+  color: var(--color-primary-light);
+  margin-left: 0.5rem;
+  vertical-align: middle;
+}
+
+.expirationRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid #334155;
+  font-size: 0.85rem;
+}
+
+.timerGlow {
+  color: #fbbf24;
+  font-weight: bold;
+}
+
+.refreshButton {
+  margin-top: 1rem;
+  width: 100%;
+  padding: 0.8rem;
+  background: #334155;
+  border: 1px solid #475569;
+  color: #f8fafc;
+  border-radius: 8px;
+  font-family: var(--font-heading);
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  transition: all var(--transition-fast);
+}
+
+.refreshButton:hover {
+  background: #475569;
+  border-color: #64748b;
+  transform: translateY(-1px);
+}
+
+/* Simulation dashboard style (once logged in) */
+.userWelcome {
+  text-align: center;
+  padding: 1.5rem 0;
+}
+
+.avatarCircle {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--color-primary-medium) 0%, var(--color-primary-light) 100%);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.8rem;
+  font-weight: bold;
+  margin: 0 auto 1rem;
+  box-shadow: var(--shadow-glow);
+}
+
+.roleDisplay {
+  background: var(--color-primary-bg);
+  color: var(--color-primary);
+  display: inline-block;
+  padding: 0.3rem 1rem;
+  border-radius: var(--border-radius-full);
+  font-weight: 600;
+  font-size: 0.9rem;
+  margin-top: 0.5rem;
+  border: 1px solid rgba(16, 185, 129, 0.2);
+}
+
+.sandboxControls {
+  margin-top: 2rem;
+  padding-top: 2rem;
+  border-top: 1px solid rgba(16, 185, 129, 0.1);
+}
+
+.sandboxControls h3 {
+  font-size: 1.15rem;
+  color: var(--color-primary);
+  margin-bottom: 1rem;
+}
+
+.simActionGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+.simBtn {
+  padding: 0.9rem;
+  border-radius: var(--border-radius-sm);
+  font-family: var(--font-heading);
+  font-weight: bold;
+  font-size: 0.95rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  transition: all var(--transition-fast);
+}
+
+.simBtnPrimary {
+  background: var(--color-primary-medium);
+  border: none;
+  color: #ffffff;
+}
+
+.simBtnPrimary:hover {
+  background: var(--color-primary-light);
+  transform: translateY(-2px);
+}
+
+.simBtnSecondary {
+  background: #ffffff;
+  border: 1px solid rgba(16, 185, 129, 0.2);
+  color: var(--color-primary-medium);
+}
+
+.simBtnSecondary:hover {
+  background: var(--bg-secondary);
+  border-color: var(--color-primary-light);
+}
+
+/* System Logs Panel (For Admin only) */
+.logsSection {
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgba(16, 185, 129, 0.1);
+}
+
+.logsHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.logsHeader h4 {
+  font-size: 1.1rem;
+  color: var(--color-primary);
+}
+
+.fetchLogsBtn {
+  padding: 0.4rem 0.8rem;
+  background: var(--color-primary-bg);
+  border: 1px solid rgba(16, 185, 129, 0.2);
+  border-radius: 6px;
+  color: var(--color-primary);
+  font-weight: 600;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.fetchLogsBtn:hover {
+  background: var(--color-primary-light);
+  color: #ffffff;
+}
+
+.logsContainer {
+  background: rgba(30, 41, 59, 0.03);
+  border: 1px solid rgba(16, 185, 129, 0.08);
+  border-radius: 8px;
+  max-height: 250px;
+  overflow-y: auto;
+  font-size: 0.8rem;
+}
+
+.logRow {
+  padding: 0.6rem 0.8rem;
+  border-bottom: 1px solid rgba(16, 185, 129, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.logRow:last-child {
+  border-bottom: none;
+}
+
+.logMeta {
+  display: flex;
+  justify-content: space-between;
+  color: var(--text-muted);
+}
+
+.logContent {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.logDetails {
+  font-family: monospace;
+  color: var(--text-secondary);
+}
+
+.logoutLink {
+  display: block;
+  text-align: center;
+  margin-top: 2rem;
+  font-size: 0.9rem;
+  color: #b91c1c;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.logoutLink:hover {
+  text-decoration: underline;
+}
+
+/* User switcher row for admin simulation */
+.adminConfigRow {
+  margin-top: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.adminConfigRow select {
+  flex: 1;
+}
